@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Game Sensitivity Converter — Valorant, Fortnite, Minecraft & More</title>
+<meta name="description" content="Free game sensitivity converter. Convert your mouse sensitivity between Valorant, Fortnite, Minecraft, CS2, Call of Duty and more in seconds.">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #0f0f0f; color: #e8e8e8; min-height: 100vh; }
+  header { padding: 1.5rem 1rem; text-align: center; border-bottom: 1px solid #222; }
+  header h1 { font-size: 26px; font-weight: 600; color: #fff; margin-bottom: 6px; }
+  header p { font-size: 14px; color: #888; }
+  .container { max-width: 680px; margin: 0 auto; padding: 2rem 1rem; }
+  .card { background: #1a1a1a; border: 1px solid #2a2a2a; border-radius: 12px; padding: 1.5rem; margin-bottom: 1.5rem; }
+  .section-label { font-size: 11px; font-weight: 600; color: #666; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 12px; }
+  label { font-size: 13px; color: #999; display: block; margin-bottom: 6px; }
+  select, input[type=number] { width: 100%; background: #111; border: 1px solid #333; border-radius: 8px; padding: 10px 12px; color: #e8e8e8; font-size: 14px; outline: none; }
+  select:focus, input:focus { border-color: #555; }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px; }
+  .full { margin-bottom: 14px; }
+  .divider { height: 1px; background: #222; margin: 1.2rem 0; }
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+  .tag { font-size: 12px; padding: 5px 10px; border-radius: 20px; background: #111; border: 1px solid #333; color: #999; cursor: pointer; transition: all 0.15s; }
+  .tag.active { background: #1a2a1a; border-color: #3a6a3a; color: #7dda7d; }
+  .btn { width: 100%; padding: 12px; font-size: 15px; font-weight: 600; background: #fff; color: #000; border: none; border-radius: 8px; cursor: pointer; transition: opacity 0.15s; }
+  .btn:hover { opacity: 0.85; }
+  .results-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; }
+  .result-card { background: #111; border: 1px solid #222; border-radius: 10px; padding: 14px 12px; text-align: center; }
+  .result-game { font-size: 12px; color: #666; margin-bottom: 8px; display: flex; align-items: center; justify-content: center; gap: 6px; }
+  .dot { width: 8px; height: 8px; border-radius: 2px; flex-shrink: 0; }
+  .result-sens { font-size: 24px; font-weight: 600; color: #fff; }
+  .result-edpi { font-size: 11px; color: #555; margin-top: 4px; }
+  .tip { background: #111d11; border: 1px solid #1f3d1f; border-radius: 8px; padding: 12px 14px; font-size: 13px; color: #7dda7d; margin-top: 1rem; }
+  .error { color: #ff6b6b; font-size: 14px; }
+  footer { text-align: center; padding: 2rem 1rem; color: #444; font-size: 12px; border-top: 1px solid #1a1a1a; }
+  @media(max-width: 480px) { .row { grid-template-columns: 1fr; } header h1 { font-size: 20px; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Game Sensitivity Converter</h1>
+  <p>Same aim. Every game. Free forever.</p>
+</header>
+<div class="container">
+  <div class="card">
+    <p class="section-label">Your current setup</p>
+    <div class="row">
+      <div><label>I play</label>
+        <select id="fromGame">
+          <option value="">Select a game</option>
+          <option value="valorant">Valorant</option>
+          <option value="fortnite">Fortnite</option>
+          <option value="minecraft">Minecraft</option>
+          <option value="csgo">CS2 / CS:GO</option>
+          <option value="bo7">Call of Duty BO6/BO7</option>
+          <option value="roblox">Roblox</option>
+          <option value="apex">Apex Legends</option>
+          <option value="overwatch">Overwatch 2</option>
+          <option value="pubg">PUBG</option>
+          <option value="r6">Rainbow Six Siege</option>
+        </select>
+      </div>
+      <div><label>Mouse DPI</label>
+        <input type="number" id="dpi" value="800" min="100" max="32000" />
+      </div>
+    </div>
+    <div class="full">
+      <label>My sensitivity in that game</label>
+      <input type="number" id="fromSens" placeholder="e.g. 0.40 for Valorant, 7 for Minecraft" step="any" />
+    </div>
+    <div class="divider"></div>
+    <p class="section-label">Convert to</p>
+    <div class="tags" id="tagContainer"></div>
+    <button class="btn" onclick="convert()">Convert sensitivity</button>
+  </div>
+  <div id="results"></div>
+</div>
+<footer>Free tool — no signup, no ads, no nonsense. Built for gamers.</footer>
+<script>
+const GAMES={valorant:{name:"Valorant",yaw:0.07,color:"#FF4655"},fortnite:{name:"Fortnite",yaw:0.5715,color:"#00D4FF"},minecraft:{name:"Minecraft",yaw:0.1,color:"#5D9E2F"},csgo:{name:"CS2",yaw:0.022,color:"#F0A500"},bo7:{name:"BO6/BO7",yaw:0.0066,color:"#8B6914"},roblox:{name:"Roblox",yaw:0.35,color:"#E8452C"},apex:{name:"Apex Legends",yaw:0.022,color:"#CD4131"},overwatch:{name:"Overwatch 2",yaw:0.0066,color:"#F99E1A"},pubg:{name:"PUBG",yaw:0.00572,color:"#C8A951"},r6:{name:"R6 Siege",yaw:0.00572,color:"#009CF7"}};
+let selected=new Set(["valorant","fortnite","minecraft","csgo","bo7"]);
+const tc=document.getElementById('tagContainer');
+Object.keys(GAMES).forEach(k=>{const t=document.createElement('span');t.className='tag'+(selected.has(k)?' active':'');t.textContent=GAMES[k].name;t.onclick=()=>{if(selected.has(k)){selected.delete(k);t.className='tag';}else{selected.add(k);t.className='tag active';}};tc.appendChild(t);});
+function convert(){const fk=document.getElementById('fromGame').value,dpi=parseFloat(document.getElementById('dpi').value),fs=parseFloat(document.getElementById('fromSens').value),el=document.getElementById('results');if(!fk||isNaN(dpi)||isNaN(fs)){el.innerHTML='<div class="card"><p class="error">Please fill in all fields.</p></div>';return;}if(!selected.size){el.innerHTML='<div class="card"><p class="error">Select at least one target game.</p></div>';return;}const cm360=36000/(fs*GAMES[fk].yaw*dpi*2.54);let html='<div class="card"><p class="section-label">Your converted sensitivities</p><div class="results-grid">';selected.forEach(k=>{if(k===fk)return;const g=GAMES[k],ns=36000/(cm360*g.yaw*dpi*2.54),d=ns<0.001?ns.toFixed(5):ns<0.01?ns.toFixed(4):ns<1?ns.toFixed(3):ns.toFixed(2);html+=`<div class="result-card"><div class="result-game"><span class="dot" style="background:${g.color}"></span>${g.name}</div><div class="result-sens">${d}</div><div class="result-edpi">eDPI: ${Math.round(dpi*parseFloat(d))}</div></div>`;});html+=`</div><div class="tip">Your cm/360: <strong>${cm360<10?cm360.toFixed(1):Math.round(cm360)} cm</strong> — how far your mouse moves for a full turn.</div></div>`;el.innerHTML=html;}
+</script>
+</body>
+</html>
